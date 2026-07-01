@@ -1,0 +1,256 @@
+{% extends 'loans/base_admin.html' %}
+
+{% block title %}Admin Dashboard | TalaClone{% endblock %}
+
+{% block page_title %}Operational Overview{% endblock %}
+
+{% block content %}
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="label">Total Clients</div>
+    <div class="value">{{ summary.clients }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Active Applications</div>
+    <div class="value">{{ summary.pending }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Approved Loans</div>
+    <div class="value">{{ summary.approved }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Total Disbursed</div>
+    <div class="value">M {{ summary.total_disbursed_amt }}</div>
+  </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px;">
+  <!-- Main Column -->
+  <div>
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Recent Activity</h2>
+      </div>
+      <div style="display: grid; gap: 12px;">
+        <div style="display: flex; justify-content: space-between; padding: 12px; border-bottom: 1px solid var(--line);">
+            <span>Recent Device Uploads</span>
+            <strong>{{ summary.total_uploads }}</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 12px;">
+            <span>Processed Credit Reports</span>
+            <strong>{{ summary.total_reports }}</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Recent Loan Requests</h2>
+        <a href="{% url 'loans:admin-applications' %}" class="button button-outline">View All</a>
+      </div>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Client</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for application in applications %}
+            <tr>
+              <td>
+                <strong>{{ application.client }}</strong><br>
+                <small style="color: var(--muted)">{{ application.purpose }}</small>
+              </td>
+              <td>M {{ application.amount_requested }}</td>
+              <td>
+                <span class="badge badge-{{ application.status }}">
+                  {{ application.get_status_display }}
+                </span>
+              </td>
+              <td>
+                {% if application.status == 'pending' %}
+                  <form method="post" action="{% url 'loans:application-action' application.pk 'approve' %}" style="display:inline;">
+                    {% csrf_token %}
+                    <button class="button button-primary" style="padding: 6px 12px; font-size: 0.8rem;">Approve</button>
+                  </form>
+                {% elif application.status == 'approved' %}
+                  <form method="post" action="{% url 'loans:application-action' application.pk 'disburse' %}" style="display:inline;">
+                    {% csrf_token %}
+                    <button class="button button-primary" style="padding: 6px 12px; font-size: 0.8rem;">Disburse</button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4" style="text-align:center; padding: 32px; color: var(--muted);">No pending applications</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Recent Activity</h2>
+      </div>
+      <div style="display: grid; gap: 12px;">
+        <div style="display: flex; justify-content: space-between; padding: 12px; border-bottom: 1px solid var(--line);">
+            <span>Recent Device Uploads</span>
+            <strong>{{ summary.total_uploads }}</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 12px;">
+            <span>Processed Credit Reports</span>
+            <strong>{{ summary.total_reports }}</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Latest Credit Reports</h2>
+      </div>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Client</th>
+            <th>Score</th>
+            <th>Suggested Limit</th>
+            <th>Analyzed On</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for report in recent_reports %}
+            <tr>
+              <td><strong>{{ report.client }}</strong></td>
+              <td><strong style="color: {% if report.score > 700 %}#2e7d32{% else %}#ef6c00{% endif %}">{{ report.score }}/1000</strong></td>
+              <td>M {{ report.suggested_limit }}</td>
+              <td><small>{{ report.created_at|date:"M d, H:i" }}</small></td>
+            </tr>
+          {% empty %}
+             <tr><td colspan="4" style="text-align:center; padding: 20px; color: var(--muted);">No reports generated yet</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Recent Activity</h2>
+      </div>
+      <div style="display: grid; gap: 12px;">
+        <div style="display: flex; justify-content: space-between; padding: 12px; border-bottom: 1px solid var(--line);">
+            <span>Recent Device Uploads</span>
+            <strong>{{ summary.total_uploads }}</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 12px;">
+            <span>Processed Credit Reports</span>
+            <strong>{{ summary.total_reports }}</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Recent M-Pesa Logs</h2>
+      </div>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Client</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Reference</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for tx in recent_mpesa %}
+            <tr>
+              <td><strong>{{ tx.loan_application.client }}</strong></td>
+              <td>M {{ tx.amount }}</td>
+              <td><span class="badge badge-{{ tx.status|lower }}">{{ tx.status }}</span></td>
+              <td><small>{{ tx.mpesa_receipt_number|default:tx.checkout_request_id }}</small></td>
+            </tr>
+          {% empty %}
+             <tr><td colspan="4" style="text-align:center; padding: 20px; color: var(--muted);">No transactions logged</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <!-- Sidebar Column -->
+  <div>
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Recent Activity</h2>
+      </div>
+      <div style="display: grid; gap: 12px;">
+        <div style="display: flex; justify-content: space-between; padding: 12px; border-bottom: 1px solid var(--line);">
+            <span>Recent Device Uploads</span>
+            <strong>{{ summary.total_uploads }}</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 12px;">
+            <span>Processed Credit Reports</span>
+            <strong>{{ summary.total_reports }}</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Record Repayment</h2>
+      </div>
+      <form method="post" action="{% url 'loans:repayment-create' %}" style="display: grid; gap: 12px;">
+        {% csrf_token %}
+        <div>
+          <label style="font-size: 0.8rem; font-weight: 700; display: block; margin-bottom: 4px;">Loan Application</label>
+          {{ repayment_form.loan_application }}
+        </div>
+        <div>
+          <label style="font-size: 0.8rem; font-weight: 700; display: block; margin-bottom: 4px;">Amount (M)</label>
+          {{ repayment_form.amount_paid }}
+        </div>
+        <div>
+          <label style="font-size: 0.8rem; font-weight: 700; display: block; margin-bottom: 4px;">Reference</label>
+          {{ repayment_form.payment_reference }}
+        </div>
+        <button class="button button-primary" type="submit" style="width: 100%; margin-top: 10px;">Save Repayment</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Recent Activity</h2>
+      </div>
+      <div style="display: grid; gap: 12px;">
+        <div style="display: flex; justify-content: space-between; padding: 12px; border-bottom: 1px solid var(--line);">
+            <span>Recent Device Uploads</span>
+            <strong>{{ summary.total_uploads }}</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 12px;">
+            <span>Processed Credit Reports</span>
+            <strong>{{ summary.total_reports }}</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>KYC Monitoring</h2>
+      </div>
+      <div style="display: grid; gap: 12px;">
+        {% for client in pending_kyc %}
+          <div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.9rem; padding: 8px; background: var(--bg); border-radius: 8px;">
+            <span>{{ client.first_name }} {{ client.last_name }}</span>
+            <span style="color: #c62828; font-size: 0.75rem; font-weight: 700;">ID MISSING</span>
+          </div>
+        {% empty %}
+          <p style="color: #2e7d32; font-size: 0.9rem; text-align: center;">All clients have uploaded IDs</p>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

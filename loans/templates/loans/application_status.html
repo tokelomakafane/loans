@@ -1,0 +1,42 @@
+{% extends 'loans/base.html' %}
+
+{% block title %}Check Application Status{% endblock %}
+
+{% block content %}
+<section class="panel section">
+  <div class="section-head">
+    <div>
+      <span class="eyebrow">Applicant portal</span>
+      <h2>Check your application status</h2>
+    </div>
+    <p>Enter the email and national ID used in the application to find matching loan requests.</p>
+  </div>
+
+  <div class="form-card">
+    <form method="get">
+      <div class="fields">
+        <label>Email address {{ form.email }}</label>
+        <label>National ID {{ form.national_id }}</label>
+      </div>
+      <div class="form-actions">
+        <button class="button primary" type="submit">Search</button>
+        <a class="button secondary" href="{% url 'loans:apply' %}">Apply now</a>
+      </div>
+    </form>
+  </div>
+
+  <div class="list" style="margin-top: 18px;">
+    {% for application in applications %}
+      <div class="item">
+        <div>
+          <h3>#{{ application.id }} · {{ application.amount_requested }}</h3>
+          <p class="muted">{{ application.purpose }} · Applied {{ application.applied_at|date:"M d, Y" }}</p>
+        </div>
+        <div class="badge">{{ application.get_status_display }}</div>
+      </div>
+    {% empty %}
+      <p class="muted">No matching applications found yet.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends 'loans/base_admin.html' %}
+
+{% block title %}Applications | TalaAdmin{% endblock %}
+{% block page_title %}Loan Applications{% endblock %}
+
+{% block content %}
+<section class="panel">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Client & Purpose</th>
+        <th>Requested</th>
+        <th>Approved</th>
+        <th>Repaid</th>
+        <th>Status</th>
+        <th>Applied At</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for application in applications %}
+        <tr>
+          <td>
+            <strong>{{ application.client }}</strong><br>
+            <small style="color: var(--muted)">{{ application.purpose }}</small>
+          </td>
+          <td>M {{ application.amount_requested }}</td>
+          <td>M {{ application.approved_amount|default:"0.00" }}</td>
+          <td>M {{ application.repaid_total }}</td>
+          <td>
+            <span class="badge badge-{{ application.status }}">
+              {{ application.get_status_display }}
+            </span>
+          </td>
+          <td>{{ application.applied_at|date:"M d, Y" }}</td>
+          <td>
+            {% if application.status == 'pending' %}
+              <form method="post" action="{% url 'loans:application-action' application.pk 'approve' %}" style="display:inline;">
+                {% csrf_token %}
+                <button class="button button-primary" style="padding: 6px 12px; font-size: 0.8rem;">Approve</button>
+              </form>
+            {% elif application.status == 'approved' %}
+              <form method="post" action="{% url 'loans:application-action' application.pk 'disburse' %}" style="display:inline;">
+                {% csrf_token %}
+                <button class="button button-primary" style="padding: 6px 12px; font-size: 0.8rem;">Disburse</button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="7" style="text-align:center; padding: 48px; color: var(--muted);">No applications found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

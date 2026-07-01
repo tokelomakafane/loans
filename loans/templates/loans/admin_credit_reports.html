@@ -1,0 +1,41 @@
+{% extends 'loans/base_admin.html' %}
+
+{% block title %}Credit Reports | TalaAdmin{% endblock %}
+{% block page_title %}Credit Analysis Reports{% endblock %}
+
+{% block content %}
+<section class="panel">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Client</th>
+        <th>Score</th>
+        <th>Suggested Limit</th>
+        <th>Income (M)</th>
+        <th>Expenses (M)</th>
+        <th>Analyzed On</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for report in reports %}
+        <tr>
+          <td><strong>{{ report.client }}</strong></td>
+          <td>
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <div style="width: 40px; height: 40px; border-radius: 50%; border: 4px solid {% if report.score > 700 %}#2e7d32{% else %}#ef6c00{% endif %}; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 800;">
+                    {{ report.score }}
+                </div>
+            </div>
+          </td>
+          <td><strong>M {{ report.suggested_limit }}</strong></td>
+          <td style="color: #2e7d32;">+ {{ report.analysis_summary.total_received }}</td>
+          <td style="color: #c62828;">- {{ report.analysis_summary.total_sent }}</td>
+          <td>{{ report.created_at|date:"M d, Y H:i" }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" style="text-align:center; padding: 48px; color: var(--muted);">No credit reports found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

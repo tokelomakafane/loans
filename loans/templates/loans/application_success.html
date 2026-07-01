@@ -1,0 +1,22 @@
+{% extends 'loans/base.html' %}
+
+{% block title %}Application Submitted{% endblock %}
+
+{% block content %}
+<section class="panel section success">
+  <span class="eyebrow">Submission complete</span>
+  <h2>Your loan application has been submitted.</h2>
+  <p class="lede">Reference application ID: <strong>#{{ application.id }}</strong>. Staff can review it from the admin dashboard. You can also check the current status from the public status page.</p>
+
+  <div class="grid-3" style="margin-top: 20px;">
+    <div class="feature"><h3>Applicant</h3><p class="muted">{{ application.client }}</p></div>
+    <div class="feature"><h3>Requested amount</h3><p class="muted">{{ application.amount_requested }}</p></div>
+    <div class="feature"><h3>Status</h3><p class="muted">{{ application.get_status_display }}</p></div>
+  </div>
+
+  <div class="hero-actions" style="margin-top: 22px;">
+    <a class="button primary" href="{% url 'loans:status' %}">Check status</a>
+    <a class="button secondary" href="{% url 'loans:home' %}">Back to home</a>
+  </div>
+</section>
+{% endblock %}

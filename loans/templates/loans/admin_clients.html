@@ -1,0 +1,41 @@
+{% extends 'loans/base_admin.html' %}
+
+{% block title %}Clients | TalaAdmin{% endblock %}
+{% block page_title %}Client Management{% endblock %}
+
+{% block content %}
+<section class="panel">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Phone / ID</th>
+        <th>Credit Limit</th>
+        <th>KYC Status</th>
+        <th>Apps</th>
+        <th>Joined</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for client in clients %}
+        <tr>
+          <td><strong>{{ client.first_name }} {{ client.last_name }}</strong><br><small>{{ client.email }}</small></td>
+          <td>{{ client.phone_number }}<br><small>{{ client.national_id }}</small></td>
+          <td><strong>M {{ client.credit_limit }}</strong></td>
+          <td>
+            {% if client.id_front_image and client.id_back_image %}
+                <span class="badge badge-approved">VERIFIED</span>
+            {% else %}
+                <span class="badge badge-rejected">ID MISSING</span>
+            {% endif %}
+          </td>
+          <td>{{ client.application_count }}</td>
+          <td>{{ client.created_at|date:"M d, Y" }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" style="text-align:center; padding: 48px; color: var(--muted);">No clients found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

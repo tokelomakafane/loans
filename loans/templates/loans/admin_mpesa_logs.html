@@ -1,0 +1,43 @@
+{% extends 'loans/base_admin.html' %}
+
+{% block title %}M-Pesa Logs | TalaAdmin{% endblock %}
+{% block page_title %}M-Pesa Transaction History{% endblock %}
+
+{% block content %}
+<section class="panel">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Client</th>
+        <th>Phone</th>
+        <th>Amount</th>
+        <th>Type</th>
+        <th>Status</th>
+        <th>Receipt / Request ID</th>
+        <th>Date</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for tx in logs %}
+        <tr>
+          <td><strong>{{ tx.loan_application.client }}</strong></td>
+          <td>{{ tx.phone_number }}</td>
+          <td><strong>M {{ tx.amount }}</strong></td>
+          <td>
+            {% if tx.checkout_request_id %}
+                <small>STK PUSH</small>
+            {% else %}
+                <small>B2C DISBURSE</small>
+            {% endif %}
+          </td>
+          <td><span class="badge badge-{{ tx.status|lower }}">{{ tx.status }}</span></td>
+          <td><small>{{ tx.mpesa_receipt_number|default:tx.checkout_request_id }}</small></td>
+          <td>{{ tx.created_at|date:"M d, H:i" }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="7" style="text-align:center; padding: 48px; color: var(--muted);">No transactions logged yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

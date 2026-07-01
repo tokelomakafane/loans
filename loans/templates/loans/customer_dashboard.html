@@ -1,0 +1,166 @@
+{% extends 'loans/base.html' %}
+
+{% block title %}Customer Dashboard{% endblock %}
+
+{% block content %}
+<section class="panel section">
+  <div class="section-head">
+    <div>
+      <span class="eyebrow">Customer portal</span>
+      <h2>My loan dashboard</h2>
+    </div>
+    <p>Enter the same email and national ID used in your application to view your loan activity and repayment history.</p>
+  </div>
+
+  <div class="form-card">
+    <form method="get">
+      <div class="fields">
+        <label>Email address {{ form.email }}</label>
+        <label>National ID {{ form.national_id }}</label>
+      </div>
+      <div class="form-actions">
+        <button class="button primary" type="submit">View dashboard</button>
+        <a class="button secondary" href="{% url 'loans:apply' %}">Apply for a loan</a>
+      </div>
+    </form>
+  </div>
+</section>
+
+{% if client %}
+  <section class="panel section">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Welcome</span>
+        <h2>{{ client.first_name }} {{ client.last_name }}</h2>
+      </div>
+      <p>{{ client.email }} · {{ client.phone_number }}</p>
+    </div>
+
+    <div class="dashboard-top">
+      <div class="dashboard-stat"><strong>{{ summary.applications }}</strong><span>Applications</span></div>
+      <div class="dashboard-stat"><strong>{{ summary.pending }}</strong><span>Pending</span></div>
+      <div class="dashboard-stat"><strong>{{ summary.approved }}</strong><span>Approved</span></div>
+      <div class="dashboard-stat"><strong>{{ summary.more_info }}</strong><span>More info</span></div>
+      <div class="dashboard-stat"><strong>{{ summary.disbursed }}</strong><span>Disbursed</span></div>
+    </div>
+  </section>
+
+  <section class="grid-3">
+    <div class="feature">
+      <h3>Total requested</h3>
+      <p class="muted">{{ summary.requested_total }}</p>
+    </div>
+    <div class="feature">
+      <h3>Total repaid</h3>
+      <p class="muted">{{ summary.repaid_total }}</p>
+    </div>
+    <div class="feature">
+      <h3>Current status</h3>
+      <p class="muted">Check each application below for details.</p>
+    </div>
+  </section>
+
+  <section class="panel section">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Applications</span>
+        <h2>Your loan requests</h2>
+      </div>
+    </div>
+    <div class="list">
+      {% for application in applications %}
+        <div class="item">
+          <div>
+            <h3>#{{ application.pk }} · {{ application.amount_requested }}</h3>
+            <p class="muted">{{ application.purpose }} · {{ application.term_months }} months</p>
+            <p class="muted">Repaid: {{ application.repaid_total }}</p>
+            {% if application.status == 'rejected' %}
+              <p class="muted">Rejected because: {{ application.decision_reason|default:'No reason was provided.' }}</p>
+            {% elif application.status == 'more_info' %}
+              <p class="muted">More information required: {{ application.decision_reason|default:'Please update your application.' }}</p>
+              <p class="muted">Required action: {{ application.get_required_action_display }}</p>
+              {% if application.required_action_details %}
+                <p class="muted">Instructions: {{ application.required_action_details }}</p>
+              {% endif %}
+            {% elif application.status == 'approved' %}
+              <p class="muted">Approved amount: {{ application.approved_amount }}</p>
+            {% elif application.status == 'disbursed' %}
+              <p class="muted">Your loan has been disbursed.</p>
+            {% endif %}
+            {% if application.customer_response %}
+              <p class="muted">Your response: {{ application.customer_response }}</p>
+            {% endif %}
+            {% if application.customer_document %}
+              <p class="muted"><a href="{{ application.customer_document.url }}" target="_blank">View uploaded document</a></p>
+            {% endif %}
+          </div>
+          <div class="badge">{{ application.get_status_display }}</div>
+        </div>
+
+        {% if application.status == 'more_info' and application.required_action == 'upload_document' %}
+          <div class="form-card" style="margin-bottom: 16px;">
+            <form method="post" action="{% url 'loans:customer-document-upload' application.pk %}" enctype="multipart/form-data">
+              {% csrf_token %}
+              {{ upload_form.email }}
+              {{ upload_form.national_id }}
+              <label>
+                Additional response
+                <textarea name="customer_response" rows="4" placeholder="Write any extra information the loan team requested."></textarea>
+              </label>
+              <label>
+                Upload document
+                <input type="file" name="supporting_document">
+              </label>
+              <div class="form-actions">
+                <button class="button primary" type="submit">Submit response</button>
+              </div>
+            </form>
+          </div>
+        {% elif application.status == 'more_info' and application.required_action == 'fill_form' %}
+          <div class="alert" style="margin-bottom: 16px;">
+            Please fill the requested form in your application details and resubmit your response below.
+          </div>
+          <div class="form-card" style="margin-bottom: 16px;">
+            <form method="post" action="{% url 'loans:customer-document-upload' application.pk %}" enctype="multipart/form-data">
+              {% csrf_token %}
+              {{ upload_form.email }}
+              {{ upload_form.national_id }}
+              <label>
+                Additional response
+                <textarea name="customer_response" rows="4" placeholder="Write the additional details requested by the loan team."></textarea>
+              </label>
+              <div class="form-actions">
+                <button class="button primary" type="submit">Submit response</button>
+              </div>
+            </form>
+          </div>
+        {% endif %}
+      {% empty %}
+        <p class="muted">No applications found for the provided details.</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="panel section">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Repayments</span>
+        <h2>Your repayment history</h2>
+      </div>
+    </div>
+    <div class="list">
+      {% for repayment in repayments %}
+        <div class="item">
+          <div>
+            <h3>{{ repayment.loan_application.purpose }}</h3>
+            <p class="muted">Application #{{ repayment.loan_application_id }} · {{ repayment.paid_on }}</p>
+          </div>
+          <div class="badge">{{ repayment.amount_paid }}</div>
+        </div>
+      {% empty %}
+        <p class="muted">No repayments recorded yet.</p>
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}
+{% endblock %}

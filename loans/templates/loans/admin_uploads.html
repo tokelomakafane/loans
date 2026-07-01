@@ -1,0 +1,37 @@
+{% extends 'loans/base_admin.html' %}
+
+{% block title %}Device Uploads | TalaAdmin{% endblock %}
+{% block page_title %}Raw Device Data Syncs{% endblock %}
+
+{% block content %}
+<section class="panel">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Client</th>
+        <th>Uploaded By</th>
+        <th>Analyzed Score</th>
+        <th>Sync Date</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for upload in uploads %}
+        <tr>
+          <td><strong>{{ upload.client }}</strong></td>
+          <td>{{ upload.uploaded_by.username }}</td>
+          <td><span class="badge badge-approved">{{ upload.metadata.score|default:"N/A" }}</span></td>
+          <td>{{ upload.created_at|date:"M d, Y H:i" }}</td>
+          <td>
+            <a href="{% url 'loans:admin-view-upload' upload.pk %}" class="button button-primary" style="padding: 6px 12px; font-size: 0.8rem;">
+              Inspect Raw SMS Data
+            </a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" style="text-align:center; padding: 48px; color: var(--muted);">No device data uploads found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

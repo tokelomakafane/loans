@@ -1,0 +1,47 @@
+{% extends 'loans/base.html' %}
+
+{% block title %}Apply for a Loan{% endblock %}
+
+{% block content %}
+<section class="panel section">
+  <div class="section-head">
+    <div>
+      <span class="eyebrow">Applicant portal</span>
+      <h2>Apply for a loan</h2>
+    </div>
+    <p>Complete the form below to submit a loan request. Existing clients can apply again using the same email and national ID.</p>
+  </div>
+
+  <div class="form-card">
+    <form method="post">
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="alert">{{ form.non_field_errors }}</div>
+      {% endif %}
+
+      <div class="fields">
+        <label>First name {{ form.first_name }}</label>
+        <label>Last name {{ form.last_name }}</label>
+        <label>Email address {{ form.email }}</label>
+        <label>Phone number {{ form.phone_number }}</label>
+        <label>National ID {{ form.national_id }}</label>
+        <label>Residential address {{ form.address }}</label>
+      </div>
+
+      <div class="fields">
+        <label>Amount requested {{ form.amount_requested }}</label>
+        <label>Loan term in months {{ form.term_months }}</label>
+        <label>Interest rate (%) {{ form.interest_rate }}</label>
+        <label>Purpose {{ form.purpose }}</label>
+      </div>
+
+      <label>Additional notes {{ form.notes }}</label>
+
+      <div class="form-actions">
+        <button class="button primary" type="submit">Submit application</button>
+        <a class="button secondary" href="{% url 'loans:status' %}">Check status instead</a>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

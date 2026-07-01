@@ -1,0 +1,73 @@
+{% extends 'loans/base.html' %}
+
+{% block title %}LoanFlow | Home{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="panel hero-copy">
+    <span class="eyebrow">Loan management platform</span>
+    <h1>Apply, track, and manage loans in one place.</h1>
+    <p class="lede">People applying for loans can submit their details online, check status, and follow repayments. Staff can review all applications from a secure dashboard while the API stays ready for your Android app.</p>
+    <div class="hero-actions">
+      <a class="button primary" href="{% url 'loans:apply' %}">Start application</a>
+      <a class="button secondary" href="{% url 'loans:status' %}">Check application status</a>
+    </div>
+  </div>
+  <aside class="panel hero-side">
+    <div class="stat-grid">
+      <div class="stat"><strong>{{ stats.clients }}</strong><span>Registered clients</span></div>
+      <div class="stat"><strong>{{ stats.applications }}</strong><span>Loan applications</span></div>
+      <div class="stat"><strong>{{ stats.approved }}</strong><span>Approved loans</span></div>
+      <div class="stat"><strong>{{ stats.disbursed_total }}</strong><span>Total disbursed</span></div>
+    </div>
+    <div class="alert">Public application flow, staff dashboard, REST API, and a clean mobile-ready UI are all included.</div>
+  </aside>
+</section>
+
+<section class="panel section">
+  <div class="section-head">
+    <div>
+      <span class="eyebrow">Workflow</span>
+      <h2>Simple loan journey</h2>
+    </div>
+    <p>Applicants submit a web form. Staff review applications in the dashboard. Android clients can use the API later without changing the backend shape.</p>
+  </div>
+  <div class="grid-3">
+    <div class="feature">
+      <h3>1. Apply online</h3>
+      <p class="muted">Capture applicant identity, loan purpose, term, and requested amount from the browser.</p>
+    </div>
+    <div class="feature">
+      <h3>2. Review centrally</h3>
+      <p class="muted">Staff can inspect the latest applications, client list, and repayments from a private dashboard.</p>
+    </div>
+    <div class="feature">
+      <h3>3. Integrate later</h3>
+      <p class="muted">The REST endpoints already exist for mobile apps, background services, and future automation.</p>
+    </div>
+  </div>
+</section>
+
+<section class="panel section">
+  <div class="section-head">
+    <div>
+      <span class="eyebrow">Recent applications</span>
+      <h2>Latest requests</h2>
+    </div>
+    <a class="pill" href="{% url 'loans:dashboard' %}">Open dashboard</a>
+  </div>
+  <div class="list">
+    {% for application in recent_applications %}
+      <div class="item">
+        <div>
+          <h3>{{ application.client }}</h3>
+          <p class="muted">{{ application.purpose }} · {{ application.term_months }} months</p>
+        </div>
+        <div class="badge">{{ application.get_status_display }}</div>
+      </div>
+    {% empty %}
+      <p class="muted">No applications yet. Be the first to submit one.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

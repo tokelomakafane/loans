@@ -1,0 +1,40 @@
+{% extends 'loans/base_admin.html' %}
+
+{% block title %}Inspect Sync | TalaAdmin{% endblock %}
+{% block page_title %}Raw M-Pesa Data: {{ upload.client }}{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 20px;">
+    <a href="{% url 'loans:admin-uploads' %}" class="button button-outline">&larr; Back to Uploads</a>
+</div>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2>Data Payload (JSON)</h2>
+    <span class="muted">This is the exact data sent from the Android phone</span>
+  </div>
+  <pre style="background: #0d1b2a; color: #40c6a9; padding: 24px; border-radius: 12px; overflow-x: auto; font-family: monospace; font-size: 0.9rem; line-height: 1.5;">
+{{ content }}
+  </pre>
+</section>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2>Analysis Metadata</h2>
+  </div>
+  <table class="table">
+      <tr>
+          <th>Scoring Result</th>
+          <td><strong>{{ upload.metadata.score }}</strong></td>
+      </tr>
+      <tr>
+          <th>Income Detected</th>
+          <td>M {{ upload.metadata.total_received }}</td>
+      </tr>
+      <tr>
+          <th>Messages Analyzed</th>
+          <td>{{ upload.metadata.period_sms_count }}</td>
+      </tr>
+  </table>
+</section>
+{% endblock %}

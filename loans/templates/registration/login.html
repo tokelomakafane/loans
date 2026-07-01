@@ -1,0 +1,41 @@
+{% extends 'loans/base.html' %}
+
+{% block title %}Staff Login{% endblock %}
+
+{% block content %}
+<section class="panel section" style="max-width: 680px; margin: 0 auto;">
+  <div class="section-head">
+    <div>
+      <span class="eyebrow">Staff access</span>
+      <h2>Sign in to the dashboard</h2>
+    </div>
+    <p>Use a staff account to access approvals, client records, and repayments.</p>
+  </div>
+
+  <div class="form-card">
+    {% if form.errors %}
+      <div class="alert">Your username or password was not accepted.</div>
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+
+      <label>
+        Username
+        <input type="text" name="username" autofocus autocomplete="username" required>
+      </label>
+
+      <label>
+        Password
+        <input type="password" name="password" autocomplete="current-password" required>
+      </label>
+
+      <div class="form-actions">
+        <button class="button primary" type="submit">Sign in</button>
+        <a class="button secondary" href="{% url 'loans:home' %}">Back to home</a>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}
